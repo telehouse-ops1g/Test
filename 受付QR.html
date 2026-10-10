@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>受付フォーム</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f7f6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    h2 { color: #333; margin-bottom: 20px; }
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    label { font-weight: bold; font-size: 14px; color: #555; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:disabled { background-color: #aaa; }
+    #result-area { display: none; margin-top: 10px; }
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .emp-info {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    .emp-id {
+      font-size: 22px;
+      font-weight: bold;
+      color: #007bff;
+      letter-spacing: 1px;
+    }
+    .notice {
+      background-color: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-top: 15px;
+      text-align: left;
+	line-height: 1.6;
+    }
+    .error-msg {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div id="form-area">
+    <h2>受付QRコード発行</h2>
+    <form id="entryForm">
+      <div class="form-group">
+        <label for="name">お名前（フルネーム） *</label>
+        <input type="text" id="name" required placeholder="例: 山田 太郎">
+      </div>
+      <button type="submit" id="submitBtn">検索してQR発行</button>
+    </form>
+    <div id="errorMsg" class="error-msg"></div>
+  </div>
+
+  <div id="result-area">
+    <h2 style="color: #28a745; margin-bottom: 10px;">照合完了</h2>
+    <div class="emp-info" id="displayName"></div>
+    <div class="emp-id" id="displayEmpId"></div>
+    
+    <div id="qrcode"></div>
+
+    <div class="notice">
+      <strong>【重要】</strong><br>
+      この画面を<strong>スクリーンショットして保存</strong>してください。<br>
+      次回以降、こちらのQRコードと身分証を提示していただくと<br>
+      入館がスムーズに行われます。
+    </div>
+  </div>
+</div>
+
+<script>
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzX-XtX3ex6_cNGp2LJcAe2b5Uyax5NMEwqwcZRcHHsJQ6GLR3xp9YaKtnqAvtGPZxK/exec";
+
+  const form = document.getElementById("entryForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const formArea = document.getElementById("form-area");
+  const resultArea = document.getElementById("result-area");
+  const errorMsg = document.getElementById("errorMsg");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorMsg.style.display = "none";
+    submitBtn.disabled = true;
+    submitBtn.innerText = "照合中...";
+
+    const payload = {
+      name: document.getElementById("name").value
+    };
+
+    try {
+      const response = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      
+      const result = await response.json();
+
+      if (result.status === "success") {
+        formArea.style.display = "none";
+        resultArea.style.display = "block";
+
+        document.getElementById("displayName").innerText = result.name + " 様";
+        document.getElementById("displayEmpId").innerText = "受付番号: " + result.employeeId;
+
+        new QRCode(document.getElementById("qrcode"), {
+          text: result.employeeId,
+          width: 200,
+          height: 200
+        });
+
+      } else {
+        errorMsg.innerText = result.message;
+        errorMsg.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "検索してQR発行";
+      }
+    } catch (err) {
+      errorMsg.innerText = "通信エラーが発生しました。もう一度お試しください。";
+      errorMsg.style.display = "block";
+      submitBtn.disabled = false;
+      submitBtn.innerText = "検索してQR発行";
+    }
+  });
+</script>
+
+</body>
+</html>
