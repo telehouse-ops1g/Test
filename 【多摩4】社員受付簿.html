@@ -764,7 +764,6 @@
         const spreadsheet_include_depts = ["テレハウス技術部", "KDDI社員"];
         const popup_exclude_depts = ["DC運用", "グローブシップ", "多摩TCサポート", "センターG(派遣)", "SE(ALTX)"];
 
-        // スキャン後のディレイ時間（ミリ秒指定: 2000 = 2.0秒）
         const scanDelayMs = 1000;
 
         let employees = JSON.parse(localStorage.getItem(storage_key)) || [
@@ -772,16 +771,13 @@
         ];
         let employeetodeleteid = null;
 
-        // 1行まとめ履歴（30日保持データ）
         let fullHistoryLogs = JSON.parse(localStorage.getItem(storage_key + '_full_history_logs')) || [];
 
-        // ホーム画面左下にリアルタイム表示する最新3件用配列
         let latestThreeLogs = JSON.parse(localStorage.getItem(storage_key + '_latest_three_logs')) || [];
 
         let showOnlyBorrowed = false;
         let pendingBorrowEmployee = null;
 
-        // タイマー用変数
         let scanTimer = null;
 
         const mainview = document.getElementById('mainview');
@@ -830,7 +826,6 @@
         const errormessage = document.getElementById('errormessage');
         const errorokbtn = document.getElementById('errorokbtn');
 
-        // 履歴モーダル要素
         const historymodal = document.getElementById('historymodal');
         const openHistoryBtn = document.getElementById('open-history-btn');
         const closeHistoryBtn = document.getElementById('close-history-btn');
@@ -844,7 +839,6 @@
         let historyFilterOnlyBorrowed = false;
         let lasttoggletime = 0;
 
-        // ★★★ 修正箇所：全角英数字(FF01-FF5E)を半角(21-7E)に自動変換する正しいロジック ★★★
         function toHalfWidth(str) {
             if (!str) return "";
             let res = str.replace(/[！-～]/g, function(s) {
@@ -1291,7 +1285,6 @@
             return searchinput.value ? searchinput.value.trim() : "";
         }
 
-        // ★★★ 検索・スキャン自動実行ロジック ★★★
         function executesearch() {
             if (scanTimer) {
                 clearTimeout(scanTimer);
@@ -1303,7 +1296,6 @@
 
             if (!keyword) return;
 
-            // ★100% 固有の「社員番号(id)」「カード番号」「管理番号」の『完全一致（===）』でピンポイント検索
             const targetemp = employees.find(emp => {
                 const id = toHalfWidth(emp.id).toLowerCase();
                 const card = toHalfWidth(emp.card).toLowerCase();
@@ -1311,7 +1303,6 @@
                 return id === keyword || card === keyword || adminid === keyword;
             });
 
-            // ② スキャンモード（QRあり）の時
             if (autotogglecheck.checked) {
                 if (targetemp) {
                     const now = Date.now();
@@ -1321,13 +1312,13 @@
                     }
                     lasttoggletime = now;
 
-                    const targetEmpId = targetemp.id; // ★対象社員のIDを確実に保持
+                    const targetEmpId = targetemp.id; 
                     const newstatus = targetemp.status === 'borrowed' ? 'returned' : 'borrowed';
                     const nowtime = getformatteddatetime();
 
                     if (newstatus === 'returned' || shouldexcludepopup(targetemp.dept)) {
                         employees = employees.map(emp => {
-                            if (emp.id === targetEmpId) { // ★IDで完全特定して更新
+                            if (emp.id === targetEmpId) { 
                                 const updated = { ...emp, status: newstatus };
                                 if (newstatus === 'borrowed') {
                                     updated.lastborrowedtime = nowtime;
@@ -1344,11 +1335,11 @@
                         addFullHistory(targetemp, newstatus === 'borrowed' ? '貸出' : '返却');
                         
                         const statusstr = newstatus === 'borrowed' ? '🔴 貸出中' : '🟢 返却済み';
-                        // ★通知表示も確実に対象本人(targetemp.name)を表示
+
                         showtoast(`「${targetemp.name}」さんのステータスを ${statusstr} に変更しました`);
                         
                         clearInputs();
-                        rendermain(""); // 右側の一覧をクリア状態に初期化
+                        rendermain(""); 
                         focussearchinput();
                     } else {
                         pendingBorrowEmployee = targetemp;
@@ -1360,13 +1351,11 @@
                     }
                     return;
                 } else {
-                    // スキャンモードで完全一致しない場合は画面を一切曖昧描画せずクリアして終了
                     clearInputs();
                     return;
                 }
             }
 
-            // ③ 手入力モード（QRなし）時
             rendermain(rawKeyword);
         }
 
@@ -1376,7 +1365,6 @@
             manualidsearch.value = "";
         }
 
-        // 画面右側の一覧表示ロジック（手入力検索時も完全一致を最優先）
         function rendermain(filterkeyword = "") {
             employeelist.innerHTML = "";
             const keyword = toHalfWidth(filterkeyword).toLowerCase();
@@ -1388,7 +1376,6 @@
                 return;
             }
 
-            // ★完全一致（===）する社員を最優先検索（巻き込み防止）
             let exactMatches = employees.filter(emp => {
                 const idHalf = toHalfWidth(emp.id).toLowerCase();
                 const cardHalf = toHalfWidth(emp.card).toLowerCase();
@@ -1398,10 +1385,8 @@
 
             let filtered = [];
             if (exactMatches.length > 0) {
-                // 完全一致する社員がいればその1人のみを表示
                 filtered = exactMatches;
             } else {
-                // 完全一致がない場合（氏名の部分入力時など）のみ部分一致で絞り込み
                 filtered = employees.filter(emp => {
                     const idHalf = toHalfWidth(emp.id).toLowerCase();
                     const cardHalf = toHalfWidth(emp.card).toLowerCase();
@@ -1429,7 +1414,6 @@
             renderEmployeeCards(filtered);
         }
 
-        // カード描画ヘルパー関数
         function renderEmployeeCards(list) {
             list.forEach(emp => {
                 const carddiv = document.createElement('div');
@@ -1604,9 +1588,6 @@
             focussearchinput();
         });
 
-        // =======================================================
-        // イベントリスナー
-        // =======================================================
         
         openHistoryBtn.addEventListener('click', () => {
             renderHistoryTable();
@@ -1715,7 +1696,6 @@
             focussearchinput();
         });
 
-        // ★★★ スキャン文字入力検知（ディレイタイマー処理） ★★★
         searchinput.addEventListener('input', () => {
             if (!autotogglecheck.checked) return;
             
@@ -1731,14 +1711,11 @@
             }, scanDelayMs);
         });
 
-        // スキャン欄（searchinput）では Enterキーでの即時実行を拒否（ディレイタイマーに一任）
         searchinput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === 'enter') {
                 e.preventDefault();
             }
         });
-
-        // 手入力欄（manualnamesearch, manualidsearch）のみ Enterキーで即時実行
         [manualnamesearch, manualidsearch].forEach(inputEl => {
             inputEl.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === 'enter') {
@@ -1771,7 +1748,6 @@
             focussearchinput();
         });
 
-        // フォーカスあて専用（二重入力防止）
         document.addEventListener('keydown', (e) => {
             if (!mainview.classList.contains('hidden') && !isModalOpen() && autotogglecheck.checked) {
                 if (document.activeElement !== searchinput && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1780,7 +1756,6 @@
             }
         });
 
-        // 画面タップ時に自動フォーカス復帰
         document.addEventListener('click', (e) => {
             if (!mainview.classList.contains('hidden') && !isModalOpen() && autotogglecheck.checked) {
                 const isInteractive = e.target.closest('button, a, input, select, textarea, label, .modal-overlay');
@@ -1792,7 +1767,6 @@
             }
         });
 
-        // 初期化処理
         updateSummary();
         renderLatestLogs();
         rendermain("");
