@@ -22,8 +22,6 @@
             width: 100vw;
             overflow: hidden;
         }
-
-        /* 画面コンテナ（枠線・シャドウを排除） */
         .window-container {
             width: 100%;
             height: 100%;
@@ -31,8 +29,6 @@
             flex-direction: column;
             background-color: #eef2f5;
         }
-
-        /* 画面の切り替え制御用 */
         .screen {
             display: none;
             height: 100%;
@@ -43,7 +39,6 @@
             display: flex;
         }
 
-        /* 青色ヘッダーバー */
         .header-bar {
             background-color: #0b6cb8;
             color: #ffffff;
@@ -59,7 +54,6 @@
             font-weight: bold;
         }
 
-        /* 言語選択ボタンエリア */
         .lang-button-group {
             display: flex;
             gap: 12px;
@@ -78,14 +72,12 @@
             user-select: none;
         }
 
-        /* 選択中の言語ボタンのスタイル */
         .lang-btn.active {
             background-color: #ffffff;
             color: #0b6cb8;
             border-color: #ffffff;
         }
 
-        /* メインコンテンツエリア */
         .main-content {
             padding: 30px 40px;
             display: flex;
@@ -95,7 +87,6 @@
             overflow: hidden;
         }
 
-        /* 遵守事項コンテンツ領域（白枠や影を全削除） */
         .terms-card {
             flex: 1;
             display: flex;
@@ -130,7 +121,6 @@
             margin-bottom: 0;
         }
 
-        /* ボタンエリア */
         .button-area {
             display: flex;
             width: 100%;
@@ -160,8 +150,6 @@
         .btn-accept {
             background-color: #2b5cb2;
         }
-
-        /* 完了画面 */
         .completion-content {
             padding: 40px;
             text-align: center;
