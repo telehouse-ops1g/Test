@@ -230,7 +230,6 @@
                     同意いただきありがとうございます。<br>
                     タブレットを受付に返却してください。
                 </p>
-                <button type="button" class="btn-reset" id="btnReset" onclick="resetForm()">最初の画面に戻る</button>
             </div>
         </div>
     </div>
@@ -322,6 +321,10 @@
             document.getElementById('agreementScreen').classList.remove('active');
             document.getElementById('completionScreen').classList.add('active');
             document.getElementById('headerTitle').textContent = translations[currentLang].headerTitleDone;
+            // 5秒後に自動で最初の画面へ戻る
+            setTimeout(() => {
+                resetForm();
+            }, 5000);
         }
 
         function resetForm() {
